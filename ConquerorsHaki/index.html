@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conqueror's Haki Background</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@300;400&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030000;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .content-overlay {
+            position: absolute;
+            bottom: 10%;
+            left: 5%;
+            z-index: 10;
+            pointer-events: none;
+            max-width: 500px;
+            padding: 1.5rem;
+            background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%);
+            border-left: 4px solid #ff2828;
+            transition: border-color 0.5s ease;
+        }
+
+        .heading {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 10px rgba(255, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .heading .jp-name {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 1.5rem;
+            color: #ff4d4d;
+            margin-top: 5px;
+            text-shadow: 0px 0px 15px rgba(255, 0, 0, 0.8);
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 300;
+            color: #e0e0e0;
+            margin: 0;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .nav-arrows {
+            position: absolute;
+            bottom: 5%;
+            right: 5%;
+            z-index: 20;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-arrows button {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.5rem;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-arrows button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="content-overlay">
+        <h1 class="heading">
+            Monkey D. Luffy
+            <span class="jp-name">モンキー・D・ルフィ</span>
+        </h1>
+        <p class="description">
+            Captain of the Straw Hat Pirates and one of the Four Emperors. 
+            Wielding the incredibly rare and overwhelming power of Conqueror's Haki, 
+            he carves his path to becoming the true Pirate King.
+        </p>
+    </div>
+
+    <!-- Carousel Arrows -->
+    <div class="nav-arrows">
+        <button id="prevSlide">&#10094;</button>
+        <button id="nextSlide">&#10095;</button>
+    </div>
+
+    <canvas id="hakiCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('hakiCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let lightningBolts = [];
+
+        // Carousel Setup
+        const slides = [
+            {
+                imageSrc: 'luffy-haki.png',
+                nameEn: 'Monkey D. Luffy',
+                nameJp: 'モンキー・D・ルフィ',
+                desc: 'Captain of the Straw Hat Pirates and one of the Four Emperors. Wielding the incredibly rare and overwhelming power of Conqueror\'s Haki, he carves his path to becoming the true Pirate King.',
+                colors: {
+                    auraOuter: '255, 0, 0',
+                    auraMid: '255, 0, 0',
+                    auraInner: '255, 40, 40',
+                    core: '0, 0, 0',
+                    crackle: '255, 200, 200',
+                    gloom: '200, 0, 0',
+                    trail: '2, 0, 0',
+                    textGlow: 'rgba(255, 0, 0, 0.5)',
+                    jpColor: '#ff4d4d'
+                },
+                style: {
+                    boltBase: 0.95,
+                    boltVariance: 0.05,
+                    boltSpeed: 0.2,
+                    bgFlashUp: 0.03,
+                    bgFlashDown: 0.01
+                }
+            },
+            {
+                imageSrc: 'zenitsu.png',
+                nameEn: 'Zenitsu Agatsuma',
+                nameJp: '我妻 善逸',
+                desc: 'A Demon Slayer who mastered the First Form of Thunder Breathing. Though crippled by fear while awake, when he falls asleep, his true lightning-fast power is unleashed upon his enemies.',
+                colors: {
+                    auraOuter: '255, 215, 0', // Gold
+                    auraMid: '255, 255, 0',   // Yellow
+                    auraInner: '255, 255, 150', // Light Yellow
+                    core: '255, 255, 255', // White core for thunder
+                    crackle: '255, 255, 255',
+                    gloom: '200, 180, 0',
+                    trail: '2, 2, 0',
+                    textGlow: 'rgba(255, 215, 0, 0.5)',
+                    jpColor: '#ffd700'
+                },
+                style: {
+                    boltBase: 0.85,
+                    boltVariance: 0.15,
+                    boltSpeed: 1.5,
+                    bgFlashUp: 0.2,
+                    bgFlashDown: 0.04
+                }
+            },
+            {
+                imageSrc: 'kaido.png',
+                nameEn: 'Kaido of the Beasts',
+                nameJp: '百獣のカイドウ',
+                desc: 'Governor-General of the Beasts Pirates and one of the Four Emperors. Known as the "Strongest Creature in the World," his devastating Thunder Bagua is infused with immense, crushing Conqueror\'s Haki.',
+                colors: {
+                    auraOuter: '138, 43, 226', // BlueViolet
+                    auraMid: '75, 0, 130',     // Indigo
+                    auraInner: '148, 0, 211',  // DarkViolet
+                    core: '0, 0, 0',           // Black core
+                    crackle: '216, 191, 216',  // Light purple crackles
+                    gloom: '75, 0, 130',
+                    trail: '15, 0, 30',
+                    textGlow: 'rgba(138, 43, 226, 0.5)',
+                    jpColor: '#9370DB'
+                },
+                style: {
+                    boltBase: 0.95,
+                    boltVariance: 0.05,
+                    boltSpeed: 0.2,
+                    bgFlashUp: 0.04,
+                    bgFlashDown: 0.015
+                }
+            },
+            {
+                imageSrc: 'rogervswhitebeard.png',
+                nameEn: 'Roger vs Whitebeard',
+                nameJp: 'ロジャー vs 白ひげ',
+                desc: 'A legendary clash between the Pirate King and the Strongest Man in the World. The sheer force of their advanced Conqueror\'s Haki colliding without touching was enough to split the heavens in two.',
+                colors: {
+                    auraOuter: '255, 10, 10', // Deep red
+                    auraMid: '200, 0, 0',    
+                    auraInner: '255, 60, 60',
+                    core: '0, 0, 0',          // Black core
+                    crackle: '255, 200, 200', 
+                    gloom: '150, 0, 0',       // Darker gloom to make the clash look intense
+                    trail: '10, 0, 0',
+                    textGlow: 'rgba(255, 10, 10, 0.5)',
+                    jpColor: '#ff2222'
+                },
+                style: {
+                    boltBase: 0.95,
+                    boltVariance: 0.05,
+                    boltSpeed: 0.2,
+                    bgFlashUp: 0.04,
+                    bgFlashDown: 0.015
+                }
+            },
+            {
+                imageSrc: 'dff79d9f-6fa3-404b-bd17-d7e547752f99.png',
+                nameEn: 'Asta',
+                nameJp: 'アスタ',
+                desc: 'A Magic Knight of the Black Bulls born with absolutely no mana. Wielding the incredibly rare power of Anti-Magic, he shrouds himself in a dense, dark aura to sever and nullify any magical attack.',
+                colors: {
+                    auraOuter: '255, 0, 0', // Same red as Luffy/Roger
+                    auraMid: '255, 0, 0',
+                    auraInner: '255, 40, 40',
+                    core: '0, 0, 0',          // Black core
+                    crackle: '255, 200, 200', 
+                    gloom: '200, 0, 0',       
+                    trail: '2, 0, 0',
+                    textGlow: 'rgba(255, 0, 0, 0.5)',
+                    jpColor: '#ff4d4d'
+                },
+                style: {
+                    boltBase: 0.95,
+                    boltVariance: 0.05,
+                    boltSpeed: 0.2,
+                    bgFlashUp: 0.03,
+                    bgFlashDown: 0.01
+                }
+            }
+        ];
+        
+        let currentSlideIndex = 0;
+        const hakiImage = new Image();
+        let currentFlashOpacity = 0;
+
+        function loadSlide(index) {
+            const slide = slides[index];
+            hakiImage.src = slide.imageSrc;
+            document.querySelector('.heading').innerHTML = slide.nameEn + `\n<span class="jp-name" style="color: ${slide.colors.jpColor}; text-shadow: 0px 0px 15px ${slide.colors.textGlow};">${slide.nameJp}</span>`;
+            document.querySelector('.heading').style.textShadow = `2px 2px 10px ${slide.colors.textGlow}`;
+            document.querySelector('.description').innerText = slide.desc;
+            document.querySelector('.content-overlay').style.borderLeftColor = `rgb(${slide.colors.auraOuter})`;
+        }
+        
+        document.getElementById('prevSlide').addEventListener('click', () => {
+            currentSlideIndex = (currentSlideIndex - 1 + slides.length) % slides.length;
+            loadSlide(currentSlideIndex);
+            lightningBolts = [];
+            currentFlashOpacity = 0;
+        });
+
+        document.getElementById('nextSlide').addEventListener('click', () => {
+            currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+            loadSlide(currentSlideIndex);
+            lightningBolts = [];
+            currentFlashOpacity = 0;
+        });
+        
+        loadSlide(currentSlideIndex);
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Helper for random values
+        function random(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // Lightning Segment Class (for branching and distinct parts)
+        class LightningSegment {
+            constructor(startX, startY, angle, length, maxGen, colors) {
+                this.startX = startX;
+                this.startY = startY;
+                this.colors = colors;
+
+                // Less erratic mid-points for a straighter, thicker look
+                this.midX1 = startX + Math.sin(angle) * (length * 0.3) + random(-length * 0.2, length * 0.2);
+                this.midY1 = startY + Math.cos(angle) * (length * 0.3) + random(-length * 0.2, length * 0.2);
+
+                this.midX2 = startX + Math.sin(angle) * (length * 0.7) + random(-length * 0.2, length * 0.2);
+                this.midY2 = startY + Math.cos(angle) * (length * 0.7) + random(-length * 0.2, length * 0.2);
+
+                this.endX = startX + Math.sin(angle) * length;
+                this.endY = startY + Math.cos(angle) * length;
+
+                this.generation = maxGen;
+                this.branches = [];
+
+                if (maxGen > 0) {
+                    // Try to generate 1 or 2 forward branches
+                    let numBranches = Math.floor(random(1, 2.5));
+                    for (let i = 0; i < numBranches; i++) {
+                        // Forward angles, somewhat limited
+                        let newAngle = angle + random(-Math.PI / 4, Math.PI / 4);
+                        // Make subsequent branches slightly shorter
+                        let newLength = length * random(0.6, 1.0);
+
+                        this.branches.push(new LightningSegment(this.endX, this.endY, newAngle, newLength, maxGen - 1, this.colors));
+                    }
+
+                    // Occasional side splits (less common, sharper angle)
+                    if (Math.random() < 0.1) {
+                        let sideAngle = angle + (Math.random() > 0.5 ? 1 : -1) * random(Math.PI / 4, Math.PI / 2);
+                        let sideLength = length * random(0.3, 0.5);
+                        this.branches.push(new LightningSegment(this.midX1, this.midY1, sideAngle, sideLength, maxGen - 2, this.colors));
+                    }
+                }
+            }
+
+            drawRedAura(opacity) {
+                ctx.beginPath();
+                ctx.moveTo(this.startX, this.startY);
+                ctx.lineTo(this.midX1, this.midY1);
+                ctx.lineTo(this.midX2, this.midY2);
+                ctx.lineTo(this.endX, this.endY);
+
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'miter';
+                ctx.miterLimit = 2;
+                ctx.shadowBlur = 0;
+
+                // Outer wide aura
+                ctx.strokeStyle = `rgba(${this.colors.auraOuter}, ${opacity * 0.15})`;
+                ctx.lineWidth = this.generation * 6 + 15; 
+                ctx.stroke();
+
+                // Mid aura
+                ctx.strokeStyle = `rgba(${this.colors.auraMid}, ${opacity * 0.4})`;
+                ctx.lineWidth = this.generation * 4 + 8;
+                ctx.stroke();
+
+                // Tighter inner glow
+                ctx.strokeStyle = `rgba(${this.colors.auraInner}, ${opacity * 0.8})`; 
+                ctx.lineWidth = this.generation * 2 + 3;
+                ctx.stroke();
+
+                for (let branch of this.branches) {
+                    branch.drawRedAura(opacity);
+                }
+            }
+
+            drawBlackCore(opacity) {
+                ctx.beginPath();
+                ctx.moveTo(this.startX, this.startY);
+                ctx.lineTo(this.midX1, this.midY1);
+                ctx.lineTo(this.midX2, this.midY2);
+                ctx.lineTo(this.endX, this.endY);
+
+                ctx.strokeStyle = `rgba(${this.colors.core}, ${opacity})`;
+                ctx.lineWidth = this.generation * 1.5 + 2;
+                ctx.lineCap = 'butt';
+                ctx.lineJoin = 'miter';
+                ctx.miterLimit = 2;
+                ctx.shadowBlur = 0;
+                ctx.stroke();
+
+                if (Math.random() < 0.3) {
+                    ctx.strokeStyle = `rgba(${this.colors.crackle}, ${opacity * 0.8})`;
+                    ctx.lineWidth = this.generation * 0.5;
+                    ctx.stroke();
+                }
+
+                for (let branch of this.branches) {
+                    branch.drawBlackCore(opacity);
+                }
+            }
+        }
+
+        class ConquerorsHaki {
+            constructor() {
+                this.colors = slides[currentSlideIndex].colors;
+                
+                let startX = random(-50, width + 50);
+                let startY = random(-100, -20);
+                let angle = random(-Math.PI / 6, Math.PI / 6);
+                let maxGen = Math.floor(random(4, 7));
+                let initialLength = random(150, 250);
+                
+                this.root = new LightningSegment(startX, startY, angle, initialLength, maxGen, this.colors);
+
+                this.life = 0;
+                this.maxLife = random(90, 160);
+            }
+
+            draw() {
+                this.life++;
+                let opacity = 1 - (this.life / this.maxLife);
+                
+                if (this.life < 12) {
+                    opacity = opacity * (this.life / 12);
+                }
+
+                const style = slides[currentSlideIndex].style;
+                let flicker = style.boltBase + style.boltVariance * Math.sin(this.life * style.boltSpeed);
+                opacity *= flicker;
+
+                if (opacity <= 0) return;
+
+                ctx.save();
+
+                ctx.globalCompositeOperation = 'lighter';
+                this.root.drawRedAura(opacity);
+
+                ctx.globalCompositeOperation = 'source-over';
+                this.root.drawBlackCore(opacity);
+
+                ctx.restore();
+            }
+        }
+
+        function animate() {
+            let maxBoltOpacity = 0;
+            for (let bolt of lightningBolts) {
+                let boltOpacity = 1 - (bolt.life / bolt.maxLife);
+                if (boltOpacity > maxBoltOpacity) {
+                    maxBoltOpacity = boltOpacity;
+                }
+            }
+
+            const currentStyle = slides[currentSlideIndex].style;
+            if (maxBoltOpacity > currentFlashOpacity) {
+                currentFlashOpacity += (maxBoltOpacity - currentFlashOpacity) * currentStyle.bgFlashUp;
+            } else {
+                currentFlashOpacity += (maxBoltOpacity - currentFlashOpacity) * currentStyle.bgFlashDown;
+            }
+
+            const currentColors = slides[currentSlideIndex].colors;
+
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#030000';
+            ctx.fillRect(0, 0, width, height);
+
+            if (hakiImage.complete) {
+                ctx.save();
+                ctx.globalAlpha = 0.3 + (currentFlashOpacity * 0.7);
+
+                const imgRatio = hakiImage.width / hakiImage.height;
+                const canvasRatio = width / height;
+                let drawWidth, drawHeight;
+
+                if (canvasRatio > imgRatio) {
+                    drawWidth = width;
+                    drawHeight = width / imgRatio;
+                } else {
+                    drawWidth = height * imgRatio;
+                    drawHeight = height;
+                }
+
+                const drawX = (width - drawWidth) / 2;
+                const drawY = (height - drawHeight) / 2;
+
+                ctx.drawImage(hakiImage, drawX, drawY, drawWidth, drawHeight);
+                ctx.restore();
+            } else {
+                ctx.fillStyle = `rgba(${currentColors.trail}, 0.4)`;
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            if (currentFlashOpacity > 0.01) {
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.fillStyle = `rgba(${currentColors.gloom}, ${currentFlashOpacity * 0.05})`;
+                ctx.fillRect(0, 0, width, height);
+                ctx.restore();
+            }
+
+            if (Math.random() < 0.02) {
+                lightningBolts.push(new ConquerorsHaki());
+            }
+
+            for (let i = lightningBolts.length - 1; i >= 0; i--) {
+                lightningBolts[i].draw();
+                if (lightningBolts[i].life >= lightningBolts[i].maxLife) {
+                    lightningBolts.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>
